@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduAdmin - Student & Campus Management System</title>
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="app-sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-text">
+          <h2>AttendX</h2>
+          <span>Admin Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="menu-heading">Main</div>
+        <a href="#dashboard" class="nav-link active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <div class="menu-heading">Academics</div>
+        <a href="#students" class="nav-link" data-tab="students">
+          <i class="fa-solid fa-user-graduate"></i>
+          <span>Students</span>
+          <span class="nav-badge" id="studentNavCount">6</span>
+        </a>
+        <a href="#teachers" class="nav-link" data-tab="teachers">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <span>Teachers</span>
+          <span class="nav-badge" id="teacherNavCount">5</span>
+        </a>
+        <a href="#classes" class="nav-link" data-tab="classes">
+          <i class="fa-solid fa-school"></i>
+          <span>Classes</span>
+        </a>
+        <a href="#subjects" class="nav-link" data-tab="subjects">
+          <i class="fa-solid fa-book-bookmark"></i>
+          <span>Subjects</span>
+        </a>
+        <a href="#timetable" class="nav-link" data-tab="timetable">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Time Table</span>
+        </a>
+        <a href="#notices" class="nav-link" data-tab="notices">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span>Notices</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar User Profile -->
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebarAvatar">A</div>
+          <div class="user-details">
+            <div class="user-name" id="sidebarName">Admin Officer</div>
+            <div class="user-role-tag" id="sidebarRole">ADMIN</div>
+          </div>
+          <button id="logoutBtn" class="logout-btn" title="Logout">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Application Wrapper -->
+    <div class="app-main">
+      <!-- Top Bar -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1 id="pageTitle">Dashboard Overview</h1>
+          <p id="pageSubtitle">Real-time statistics & campus management</p>
+        </div>
+
+        <div class="header-right">
+          <!-- Role Switching Demo Buttons -->
+          <div class="role-switcher">
+            <span class="switcher-label">Switch Role Demo:</span>
+            <button id="btnSwitchAdmin" class="role-btn active" title="Switch to Admin (Full CRUD)">
+              <i class="fa-solid fa-shield-halved"></i> Admin
+            </button>
+            <button id="btnSwitchStudent" class="role-btn" title="Switch to Student (Read-Only)">
+              <i class="fa-solid fa-user"></i> Student
+            </button>
+          </div>
+
+          <button id="openAuthModalBtn" class="btn btn-outline-primary">
+            <i class="fa-solid fa-key"></i> Custom Login
+          </button>
+        </div>
+      </header>
+
+      <!-- Notification Toast Container -->
+      <div id="toastContainer" class="toast-container"></div>
+
+      <!-- Main Content Views -->
+      <div class="content-viewport">
+
+        <!-- ================= SECTION 1: DASHBOARD ================= -->
+        <section id="view-dashboard" class="tab-view active">
+          <!-- Stat Counters -->
+          <div class="stats-row">
+            <div class="stat-card blue">
+              <div class="stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
+              <div class="stat-info">
+                <span class="stat-title">Total Students</span>
+                <h3 class="stat-value" id="statStudentCount">0</h3>
+                <span class="stat-sub">Across 4 departments</span>
+              </div>
+            </div>
+
+            <div class="stat-card emerald">
+              <div class="stat-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+              <div class="stat-info">
+                <span class="stat-title">Faculty / Teachers</span>
+                <h3 class="stat-value" id="statTeacherCount">0</h3>
+                <span class="stat-sub">Active instructors</span>
+              </div>
+            </div>
+
+            <div class="stat-card purple">
+              <div class="stat-icon"><i class="fa-solid fa-school"></i></div>
+              <div class="stat-info">
+                <span class="stat-title">Total Classes</span>
+                <h3 class="stat-value" id="statClassCount">0</h3>
+                <span class="stat-sub">Active lecture halls</span>
+              </div>
+            </div>
+
+            <div class="stat-card amber">
+              <div class="stat-icon"><i class="fa-solid fa-award"></i></div>
+              <div class="stat-info">
+                <span class="stat-title">Average Marks</span>
+                <h3 class="stat-value" id="statAvgMarks">0%</h3>
+                <span class="stat-sub">Overall performance</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Grid: Quick Actions + Notices + Performance -->
+          <div class="dashboard-grid">
+            <div class="card dashboard-card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
+              </div>
+              <div class="quick-action-grid">
+                <button class="quick-btn" onclick="navigateToTab('students'); openAddStudentModal();">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>Add Student</span>
+                </button>
+                <button class="quick-btn" onclick="navigateToTab('teachers'); openAddTeacherModal();">
+                  <i class="fa-solid fa-chalkboard-teacher"></i>
+                  <span>Add Teacher</span>
+                </button>
+                <button class="quick-btn" onclick="navigateToTab('classes'); openAddClassModal();">
+                  <i class="fa-solid fa-door-open"></i>
+                  <span>Create Class</span>
+                </button>
+                <button class="quick-btn" onclick="navigateToTab('timetable');">
+                  <i class="fa-solid fa-calendar-check"></i>
+                  <span>View Timetable</span>
+                </button>
+                <button class="quick-btn" onclick="navigateToTab('notices'); openAddNoticeModal();">
+                  <i class="fa-solid fa-plus-circle"></i>
+                  <span>Post Notice</span>
+                </button>
+                <button class="quick-btn" onclick="exportStudentsCSV();">
+                  <i class="fa-solid fa-file-arrow-down"></i>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card dashboard-card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-bullhorn"></i> Campus Announcements</h3>
+                <a href="#notices" onclick="navigateToTab('notices')" class="card-link">View All</a>
+              </div>
+              <div class="recent-notices-list" id="dashboardNotices">
+                <div class="loading-state">Loading announcements...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 2: STUDENTS ================= -->
+        <section id="view-students" class="tab-view">
+          <!-- Search & Filter Card (Meets requirements 11-15) -->
+          <div class="card filter-bar-card">
+            <div class="filter-bar-header">
+              <div class="filter-title">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Search & Filter Engine</span>
+              </div>
+              <button id="btnResetFilters" class="btn btn-sm btn-ghost">
+                <i class="fa-solid fa-rotate-left"></i> Reset All
+              </button>
+            </div>
+
+            <div class="filter-controls">
+              <div class="control-box search-box">
+                <label>Search Student</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="filterSearch" class="form-input" placeholder="Name or email...">
+                </div>
+              </div>
+
+              <div class="control-box">
+                <label>City</label>
+                <input type="text" id="filterCity" class="form-input" placeholder="e.g. Delhi, Mumbai">
+              </div>
+
+              <div class="control-box">
+                <label>Department</label>
+                <select id="filterDept" class="form-select">
+                  <option value="">All Departments</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Information Technology">Information Technology</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Mechanical">Mechanical</option>
+                </select>
+              </div>
+
+              <div class="control-box">
+                <label>Marks Greater Than (&ge;)</label>
+                <input type="number" id="filterMinMarks" class="form-input" placeholder="e.g. 75" min="0" max="100">
+              </div>
+
+              <div class="control-box">
+                <label>Age Range</label>
+                <div class="split-inputs">
+                  <input type="number" id="filterMinAge" class="form-input" placeholder="Min" min="15">
+                  <span>-</span>
+                  <input type="number" id="filterMaxAge" class="form-input" placeholder="Max" min="15">
+                </div>
+              </div>
+
+              <div class="control-box">
+                <label>Sort by Marks</label>
+                <select id="sortOrder" class="form-select">
+                  <option value="">Default (Latest)</option>
+                  <option value="desc">Marks: High to Low (&darr;)</option>
+                  <option value="asc">Marks: Low to High (&uarr;)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Students Data Table Card -->
+          <div class="card table-card">
+            <div class="table-card-head">
+              <div class="table-headline">
+                <h3>Students Directory</h3>
+                <span class="badge-count" id="studentTotalCount">0 Records</span>
+              </div>
+
+              <div class="table-actions">
+                <button class="btn btn-outline" onclick="exportStudentsCSV()">
+                  <i class="fa-solid fa-file-export"></i> Export CSV
+                </button>
+                <button id="btnOpenAddStudent" class="btn btn-primary" onclick="openAddStudentModal()">
+                  <i class="fa-solid fa-plus"></i> + Add New Student
+                </button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="modern-table">
+                <thead>
+                  <tr>
+                    <th>Sl no</th>
+                    <th>Name</th>
+                    <th>Roll</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Age</th>
+                    <th>Marks</th>
+                    <th>City</th>
+                    <th>Department</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                  <tr>
+                    <td colspan="10" class="empty-state">Loading students records...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 3: TEACHERS ================= -->
+        <section id="view-teachers" class="tab-view">
+          <div class="card">
+            <div class="table-card-head">
+              <div class="table-headline">
+                <h3>Faculty & Teachers</h3>
+                <span class="badge-count" id="teacherTotalCount">0 Instructors</span>
+              </div>
+              <button class="btn btn-primary" onclick="openAddTeacherModal()">
+                <i class="fa-solid fa-plus"></i> + Add New Teacher
+              </button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="modern-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name & Designation</th>
+                    <th>Department</th>
+                    <th>Primary Subject</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Qualification</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="teachersTableBody">
+                  <tr>
+                    <td colspan="8" class="empty-state">Loading teachers...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 4: CLASSES ================= -->
+        <section id="view-classes" class="tab-view">
+          <div class="section-top-action">
+            <div>
+              <h3>Campus Classes & Sections</h3>
+              <p>Manage class schedules, assigned rooms, and class teachers</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddClassModal()">
+              <i class="fa-solid fa-plus"></i> + Add Class
+            </button>
+          </div>
+
+          <div class="classes-grid" id="classesGridContainer">
+            <div class="loading-state">Loading classes...</div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 5: SUBJECTS ================= -->
+        <section id="view-subjects" class="tab-view">
+          <div class="card">
+            <div class="table-card-head">
+              <div class="table-headline">
+                <h3>Curriculum & Subjects</h3>
+                <span class="badge-count" id="subjectTotalCount">0 Subjects</span>
+              </div>
+              <button class="btn btn-primary" onclick="openAddSubjectModal()">
+                <i class="fa-solid fa-plus"></i> + Add Subject
+              </button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="modern-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Subject Title</th>
+                    <th>Department</th>
+                    <th>Credits</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="subjectsTableBody">
+                  <tr>
+                    <td colspan="5" class="empty-state">Loading subjects...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 6: TIME TABLE ================= -->
+        <section id="view-timetable" class="tab-view">
+          <div class="card">
+            <div class="table-card-head">
+              <div>
+                <h3>Academic Weekly Time Table</h3>
+                <p>View class periods, allotted teachers, and lecture rooms</p>
+              </div>
+              <button class="btn btn-primary" onclick="openAddTimeTableModal()">
+                <i class="fa-solid fa-plus"></i> + Add Schedule Slot
+              </button>
+            </div>
+
+            <!-- Day Selector Pills -->
+            <div class="day-tabs" id="dayTabsContainer">
+              <button class="day-btn active" data-day="Monday">Monday</button>
+              <button class="day-btn" data-day="Tuesday">Tuesday</button>
+              <button class="day-btn" data-day="Wednesday">Wednesday</button>
+              <button class="day-btn" data-day="Thursday">Thursday</button>
+              <button class="day-btn" data-day="Friday">Friday</button>
+              <button class="day-btn" data-day="Saturday">Saturday</button>
+            </div>
+
+            <div class="timetable-slot-list" id="timetableSlotContainer">
+              <div class="loading-state">Loading timetable schedule...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= SECTION 7: NOTICES ================= -->
+        <section id="view-notices" class="tab-view">
+          <div class="section-top-action">
+            <div>
+              <h3>Notice & Announcement Board</h3>
+              <p>Official broadcasts, exam schedules, and academic events</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddNoticeModal()">
+              <i class="fa-solid fa-plus"></i> + Post New Notice
+            </button>
+          </div>
+
+          <div class="notices-grid" id="noticesGridContainer">
+            <div class="loading-state">Loading notices...</div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Student Add / Edit Modal -->
+  <div id="studentModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="studentModalTitle">Add New Student</h3>
+        <button class="btn-close" onclick="closeModal('studentModal')">&times;</button>
+      </div>
+      <form id="studentForm">
+        <input type="hidden" id="studentFormId">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Full Name *</label>
+            <input type="text" id="formStudentName" class="form-input" required placeholder="e.g. Aaron Sharma">
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="formStudentEmail" class="form-input" required placeholder="aaron@university.edu">
+          </div>
+          <div class="form-group">
+            <label>Roll Number</label>
+            <input type="text" id="formStudentRoll" class="form-input" placeholder="e.g. 101">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" id="formStudentPhone" class="form-input" placeholder="+91 9876543210">
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" id="formStudentDob" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Age *</label>
+            <input type="number" id="formStudentAge" class="form-input" required min="1" max="100" placeholder="21">
+          </div>
+          <div class="form-group">
+            <label>Marks (0-100) *</label>
+            <input type="number" id="formStudentMarks" class="form-input" required min="0" max="100" placeholder="92">
+          </div>
+          <div class="form-group">
+            <label>City *</label>
+            <input type="text" id="formStudentCity" class="form-input" required placeholder="e.g. Delhi">
+          </div>
+          <div class="form-group">
+            <label>Department *</label>
+            <select id="formStudentDept" class="form-select" required>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('studentModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Teacher Modal -->
+  <div id="teacherModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="teacherModalTitle">Add New Teacher</h3>
+        <button class="btn-close" onclick="closeModal('teacherModal')">&times;</button>
+      </div>
+      <form id="teacherForm">
+        <input type="hidden" id="teacherFormId">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Teacher Name *</label>
+            <input type="text" id="formTeacherName" class="form-input" required placeholder="e.g. Dr. Rajesh Sharma">
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="formTeacherEmail" class="form-input" required placeholder="rajesh@university.edu">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="formTeacherPhone" class="form-input" placeholder="+91 9811223344">
+          </div>
+          <div class="form-group">
+            <label>Department *</label>
+            <select id="formTeacherDept" class="form-select" required>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Primary Subject *</label>
+            <input type="text" id="formTeacherSubject" class="form-input" required placeholder="Full Stack Web Dev">
+          </div>
+          <div class="form-group">
+            <label>Designation</label>
+            <input type="text" id="formTeacherDesignation" class="form-input" placeholder="Assistant Professor / HOD">
+          </div>
+          <div class="form-group">
+            <label>Qualification</label>
+            <input type="text" id="formTeacherQual" class="form-input" placeholder="Ph.D. / M.Tech">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('teacherModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Teacher</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Class Modal -->
+  <div id="classModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create New Class</h3>
+        <button class="btn-close" onclick="closeModal('classModal')">&times;</button>
+      </div>
+      <form id="classForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Class / Course Name *</label>
+            <input type="text" id="formClassName" class="form-input" required placeholder="CSE 3rd Semester">
+          </div>
+          <div class="form-group">
+            <label>Section</label>
+            <input type="text" id="formClassSection" class="form-input" placeholder="A, B, C">
+          </div>
+          <div class="form-group">
+            <label>Room Number</label>
+            <input type="text" id="formClassRoom" class="form-input" placeholder="Lab 101 / Room 204">
+          </div>
+          <div class="form-group">
+            <label>Capacity</label>
+            <input type="number" id="formClassCapacity" class="form-input" value="60">
+          </div>
+          <div class="form-group full-width">
+            <label>Class Teacher / Mentor</label>
+            <input type="text" id="formClassTeacher" class="form-input" placeholder="Dr. Rajesh Sharma">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('classModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Class</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Subject Modal -->
+  <div id="subjectModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add New Subject</h3>
+        <button class="btn-close" onclick="closeModal('subjectModal')">&times;</button>
+      </div>
+      <form id="subjectForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Subject Code *</label>
+            <input type="text" id="formSubjectCode" class="form-input" required placeholder="CS301">
+          </div>
+          <div class="form-group">
+            <label>Credits</label>
+            <input type="number" id="formSubjectCredits" class="form-input" value="4" min="1" max="10">
+          </div>
+          <div class="form-group full-width">
+            <label>Subject Title *</label>
+            <input type="text" id="formSubjectName" class="form-input" required placeholder="Full Stack Web Development">
+          </div>
+          <div class="form-group full-width">
+            <label>Department *</label>
+            <select id="formSubjectDept" class="form-select" required>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Mechanical">Mechanical</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('subjectModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. TimeTable Slot Modal -->
+  <div id="timetableModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add Timetable Lecture Slot</h3>
+        <button class="btn-close" onclick="closeModal('timetableModal')">&times;</button>
+      </div>
+      <form id="timetableForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Day of Week *</label>
+            <select id="formTtDay" class="form-select" required>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Period Number (1-6) *</label>
+            <input type="number" id="formTtPeriod" class="form-input" min="1" max="8" value="1" required>
+          </div>
+          <div class="form-group full-width">
+            <label>Lecture Time Slot</label>
+            <input type="text" id="formTtTime" class="form-input" value="09:00 AM - 10:00 AM">
+          </div>
+          <div class="form-group full-width">
+            <label>Class Name *</label>
+            <input type="text" id="formTtClass" class="form-input" required placeholder="CSE - 3rd Semester (A)">
+          </div>
+          <div class="form-group">
+            <label>Subject *</label>
+            <input type="text" id="formTtSubject" class="form-input" required placeholder="Full Stack Web Dev">
+          </div>
+          <div class="form-group">
+            <label>Teacher *</label>
+            <input type="text" id="formTtTeacher" class="form-input" required placeholder="Dr. Rajesh Sharma">
+          </div>
+          <div class="form-group full-width">
+            <label>Room / Lab</label>
+            <input type="text" id="formTtRoom" class="form-input" placeholder="Lab 101">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('timetableModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. Notice Modal -->
+  <div id="noticeModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Publish Notice</h3>
+        <button class="btn-close" onclick="closeModal('noticeModal')">&times;</button>
+      </div>
+      <form id="noticeForm">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Notice Title *</label>
+            <input type="text" id="formNoticeTitle" class="form-input" required placeholder="e.g. Mid-term Exam Schedule">
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="formNoticeCategory" class="form-select" required>
+              <option value="Academic">Academic</option>
+              <option value="Exam">Exam</option>
+              <option value="Event">Event</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Posted By</label>
+            <input type="text" id="formNoticePostedBy" class="form-input" value="HOD Office">
+          </div>
+          <div class="form-group full-width">
+            <label>Notice Content *</label>
+            <textarea id="formNoticeContent" class="form-textarea" rows="4" required placeholder="Write announcement details here..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('noticeModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Notice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. Auth Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Sign In</h3>
+        <button class="btn-close" onclick="closeModal('authModal')">&times;</button>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="authTabLogin" onclick="setAuthMode(true)">Login</button>
+        <button class="auth-tab-btn" id="authTabRegister" onclick="setAuthMode(false)">Register</button>
+      </div>
+      <form id="authForm">
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group" id="groupAuthName" style="display: none;">
+            <label>Full Name</label>
+            <input type="text" id="authName" class="form-input" placeholder="Your Name">
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="authEmail" class="form-input" required placeholder="user@university.edu">
+          </div>
+          <div class="form-group">
+            <label>Password *</label>
+            <input type="password" id="authPassword" class="form-input" required placeholder="••••••••">
+          </div>
+          <div class="form-group" id="groupAuthRole" style="display: none;">
+            <label>Select Role</label>
+            <select id="authRole" class="form-select">
+              <option value="student">Student (Read-Only access)</option>
+              <option value="admin">Admin (Full CRUD permissions)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer" style="margin-top: 20px;">
+          <button type="submit" id="btnAuthSubmit" class="btn btn-primary btn-block">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Javascript Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

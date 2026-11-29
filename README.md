@@ -70,7 +70,16 @@ Make sure **MongoDB** is running on your machine:
   mongodb://127.0.0.1:27017
   ```
 
-### 2. Start the Server
+### 2. Install Dependencies & Seed Sample Data
+```bash
+npm install
+
+# Optional: manually seed sample Students, Teachers, Classes, Subjects, TimeTable & Notices
+npm run seed
+```
+*(Note: When running against an empty MongoDB database, `npm start` also automatically seeds initial sample records on startup.)*
+
+### 3. Start the Server
 ```bash
 # Production mode
 npm start
@@ -80,7 +89,7 @@ npm run dev
 ```
 The server will start at: **`http://localhost:5000`**
 
-### 3. Open Interactive Dashboard (Bonus)
+### 4. Open Interactive Dashboard (Bonus)
 Open your browser and navigate to:
 ```
 http://localhost:5000

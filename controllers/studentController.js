@@ -5,7 +5,7 @@ const Student = require('../models/Student');
 // @access  Private (Admin only)
 const createStudent = async (req, res) => {
   try {
-    const { name, email, age, marks, city, department } = req.body || {};
+    const { name, email, age, marks, city, department, roll, phone, dob } = req.body || {};
 
     // Check required fields
     if (!name || !email || age === undefined || marks === undefined || !city || !department) {
@@ -31,6 +31,9 @@ const createStudent = async (req, res) => {
       marks: Number(marks),
       city,
       department,
+      roll: roll || '',
+      phone: phone || '',
+      dob: dob || '',
     });
 
     return res.status(201).json({

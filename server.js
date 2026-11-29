@@ -2,12 +2,12 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
+const seedData = require('./seed');
+const Student = require('./models/Student');
+const Teacher = require('./models/Teacher');
 
 // Load environment variables
 dotenv.config();
-
-// Connect to MongoDB
-connectDB();
 
 const app = express();
 
@@ -70,12 +70,30 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`=======================================================`);
-  console.log(` Student Management System API is running on port ${PORT}`);
-  console.log(` Base URL: http://localhost:${PORT}`);
-  console.log(` MongoDB URI: ${process.env.MONGO_URI}`);
-  console.log(`=======================================================`);
-});
+const startServer = async () => {
+  await connectDB();
+
+  // Auto-seed sample campus data when running against an empty database
+  const [studentCount, teacherCount] = await Promise.all([
+    Student.countDocuments(),
+    Teacher.countDocuments(),
+  ]);
+  if (studentCount === 0 && teacherCount === 0) {
+    console.log('[Startup] Empty database detected. Seeding initial campus records...');
+    await seedData();
+  }
+
+  app.listen(PORT, () => {
+    console.log(`=======================================================`);
+    console.log(` Student Management System API is running on port ${PORT}`);
+    console.log(` Base URL: http://localhost:${PORT}`);
+    console.log(` MongoDB URI: ${process.env.MONGO_URI}`);
+    console.log(`=======================================================`);
+  });
+};
+
+if (require.main === module) {
+  startServer();
+}
 
 module.exports = app;

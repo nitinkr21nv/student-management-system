@@ -11,32 +11,34 @@ const TimeTable = require('./models/TimeTable');
 const Notice = require('./models/Notice');
 
 const seedData = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('[Seed] Connected to MongoDB...');
+  // 1. Seed Users (Admin & Student) without breaking existing sessions
+  const defaultUsers = [
+    {
+      name: 'Admin Officer',
+      email: 'admin@university.edu',
+      password: 'Password@123',
+      role: 'admin',
+    },
+    {
+      name: 'Student Viewer',
+      email: 'student@university.edu',
+      password: 'Password@123',
+      role: 'student',
+    },
+  ];
 
-    // 1. Seed Users (Admin & Student)
-    await User.deleteMany({ email: { $in: ['admin@university.edu', 'student@university.edu'] } });
-    await User.create([
-      {
-        name: 'Admin Officer',
-        email: 'admin@university.edu',
-        password: 'Password@123',
-        role: 'admin',
-      },
-      {
-        name: 'Student Viewer',
-        email: 'student@university.edu',
-        password: 'Password@123',
-        role: 'student',
-      },
-    ]);
-    console.log('[Seed] Default Admin & Student accounts ensured.');
+  for (const u of defaultUsers) {
+    const exists = await User.findOne({ email: u.email });
+    if (!exists) {
+      await User.create(u);
+    }
+  }
+  console.log('[Seed] Default Admin & Student accounts ensured.');
 
-    // 2. Seed Students (matching assignment screenshot names and data)
-    const existingCount = await Student.countDocuments();
-    if (existingCount < 6) {
-      await Student.create([
+  // 2. Seed Students (matching assignment screenshot names and data)
+  const existingCount = await Student.countDocuments();
+  if (existingCount === 0) {
+    await Student.create([
         {
           name: 'Aaron Sharma',
           email: 'aaron.sharma@university.edu',
@@ -226,15 +228,24 @@ const seedData = async () => {
           postedBy: 'Dean Student Affairs',
         },
       ]);
-      console.log('[Seed] Notices seeded successfully.');
-    }
-
-    console.log('[Seed] Database seeding completed successfully!');
-    process.exit(0);
-  } catch (error) {
-    console.error('[Seed Error]', error);
-    process.exit(1);
+    console.log('[Seed] Notices seeded successfully.');
   }
+
+  console.log('[Seed] Database seeding completed successfully!');
 };
 
-seedData();
+if (require.main === module) {
+  mongoose
+    .connect(process.env.MONGO_URI)
+    .then(async () => {
+      console.log('[Seed] Connected to MongoDB...');
+      await seedData();
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error('[Seed Error]', error);
+      process.exit(1);
+    });
+}
+
+module.exports = seedData;

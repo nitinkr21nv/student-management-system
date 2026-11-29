@@ -325,7 +325,7 @@ async function loadStudents() {
           </td>
           <td><span class="badge-count">${escapeHtml(s.roll || 'N/A')}</span></td>
           <td>${escapeHtml(s.email)}</td>
-          <td>${escapeHtml(s.phone || '+91 9797976495')}</td>
+          <td>${escapeHtml(s.phone || 'N/A')}</td>
           <td>${s.age}</td>
           <td><span class="marks-tag ${markClass}">${s.marks}%</span></td>
           <td>${escapeHtml(s.city)}</td>

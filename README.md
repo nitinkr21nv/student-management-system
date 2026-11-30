@@ -12,7 +12,7 @@ A complete, production-ready full-stack web application and RESTful API built wi
   - **Admin:** `admin@university.edu` / `Password@123` (Full CRUD access)
   - **Student:** `student@university.edu` / `Password@123` (Read-only access; `403 Forbidden` on write operations)
 
-> *Note: Hosted on Render's free tier — if the service has been idle, the first request may take ~30–50 seconds to wake up.*
+> *Note: Hosted on Render's free tier - if the service has been idle, the first request may take ~30–50 seconds to wake up.*
 
 ---
 

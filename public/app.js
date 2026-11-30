@@ -6,7 +6,8 @@ let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
 let authToken = localStorage.getItem('authToken') || null;
 let currentTab = 'dashboard';
 let activeTimetableDay = 'Monday';
-let isAuthLoginMode = true;
+let isGateLoginMode = true;
+let selectedGateRole = 'student';
 
 // --- TOAST NOTIFICATIONS ---
 function showToast(message, type = 'info') {
@@ -86,32 +87,96 @@ document.querySelectorAll('.nav-link').forEach(link => {
   });
 });
 
-// --- AUTHENTICATION & ROLE SWITCHER ---
+// --- AUTHENTICATION GATE & ROLE PORTAL ---
+function selectGateRole(role) {
+  selectedGateRole = role;
+  document.getElementById('roleCardStudent').classList.toggle('active', role === 'student');
+  document.getElementById('roleCardAdmin').classList.toggle('active', role === 'admin');
+  const emailInput = document.getElementById('gateEmail');
+  if (emailInput) {
+    emailInput.placeholder = role === 'admin' ? 'admin@university.edu' : 'student@university.edu';
+  }
+}
+
+function setGateMode(isLogin) {
+  isGateLoginMode = isLogin;
+  document.getElementById('gateTabLogin').classList.toggle('active', isLogin);
+  document.getElementById('gateTabRegister').classList.toggle('active', !isLogin);
+  document.getElementById('gateHeading').innerText = isLogin ? 'Welcome Back' : 'Create Your Account';
+  document.getElementById('gateSubheading').innerText = isLogin
+    ? 'Choose your portal role and sign in to continue'
+    : 'Register as a Student or Admin to access AttendX';
+  document.getElementById('gateRoleLabel').innerText = isLogin ? 'Select Portal Role' : 'Register Account As';
+
+  const nameGroup = document.getElementById('gateGroupName');
+  const nameInput = document.getElementById('gateName');
+  nameGroup.style.display = isLogin ? 'none' : 'block';
+  nameInput.required = !isLogin;
+
+  document.getElementById('btnGateSubmit').innerHTML = isLogin
+    ? '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Portal'
+    : '<i class="fa-solid fa-user-plus"></i> Create Account & Enter';
+
+  document.getElementById('gateDemoBox').style.display = isLogin ? 'block' : 'none';
+}
+
+function toggleGatePassword() {
+  const input = document.getElementById('gatePassword');
+  const icon = document.getElementById('gatePassEyeIcon');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  icon.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+}
+
 function updateAuthUI() {
   const sidebarName = document.getElementById('sidebarName');
   const sidebarRole = document.getElementById('sidebarRole');
   const sidebarAvatar = document.getElementById('sidebarAvatar');
-  const btnSwitchAdmin = document.getElementById('btnSwitchAdmin');
-  const btnSwitchStudent = document.getElementById('btnSwitchStudent');
+  const brandPortalLabel = document.getElementById('brandPortalLabel');
+  const headerRoleBadge = document.getElementById('headerRoleBadge');
+
+  document.body.classList.remove('role-admin', 'role-student');
 
   if (currentUser && authToken) {
-    sidebarName.innerText = currentUser.name || currentUser.email;
-    sidebarRole.innerText = (currentUser.role || 'STUDENT').toUpperCase();
-    sidebarAvatar.innerText = (currentUser.name || currentUser.email)[0].toUpperCase();
-
     const isAdmin = currentUser.role === 'admin';
-    btnSwitchAdmin.classList.toggle('active', isAdmin);
-    btnSwitchStudent.classList.toggle('active', !isAdmin);
-  } else {
-    sidebarName.innerText = 'Guest User';
-    sidebarRole.innerText = 'READ ONLY';
-    sidebarAvatar.innerText = 'G';
-    btnSwitchAdmin.classList.remove('active');
-    btnSwitchStudent.classList.remove('active');
+    document.body.classList.add(isAdmin ? 'role-admin' : 'role-student');
+
+    sidebarName.innerText = currentUser.name || currentUser.email;
+    sidebarRole.innerText = (currentUser.role || 'student').toUpperCase();
+    sidebarAvatar.innerText = (currentUser.name || currentUser.email)[0].toUpperCase();
+    brandPortalLabel.innerText = isAdmin ? 'Admin Portal' : 'Student Portal';
+
+    headerRoleBadge.classList.toggle('student', !isAdmin);
+    headerRoleBadge.innerHTML = isAdmin
+      ? '<i class="fa-solid fa-shield-halved"></i><span>Admin Portal &bull; Full Access</span>'
+      : '<i class="fa-solid fa-user-graduate"></i><span>Student Portal &bull; Read Only</span>';
   }
 }
 
-async function quickSwitchRole(role) {
+function enterPortal(targetTab = 'dashboard') {
+  document.getElementById('authGate').style.display = 'none';
+  document.getElementById('appLayout').style.display = 'flex';
+  updateAuthUI();
+  navigateToTab(targetTab);
+}
+
+function logoutToGate(silent = false) {
+  authToken = null;
+  currentUser = null;
+  localStorage.removeItem('authToken');
+  localStorage.removeItem('currentUser');
+  document.body.classList.remove('role-admin', 'role-student');
+  document.getElementById('appLayout').style.display = 'none';
+  document.getElementById('authGate').style.display = 'flex';
+  const passInput = document.getElementById('gatePassword');
+  if (passInput) passInput.value = '';
+  if (!silent) {
+    showToast('Signed out. Please sign in or create an account.', 'info');
+  }
+}
+
+async function quickDemoLogin(role) {
+  selectGateRole(role);
   const email = `${role}@university.edu`;
   const password = 'Password@123';
 
@@ -123,11 +188,15 @@ async function quickSwitchRole(role) {
     });
 
     if (!res.ok) {
-      // Auto register demo account if not exists
       await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: `${role.toUpperCase()} User`, email, password, role }),
+        body: JSON.stringify({
+          name: role === 'admin' ? 'Admin Officer' : 'Student Viewer',
+          email,
+          password,
+          role,
+        }),
       });
       res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -136,57 +205,31 @@ async function quickSwitchRole(role) {
       });
     }
 
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Login failed');
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.message || 'Demo login failed');
 
-    authToken = data.data.token;
-    currentUser = data.data;
+    authToken = result.data.token;
+    currentUser = result.data;
     localStorage.setItem('authToken', authToken);
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
 
-    updateAuthUI();
-    showToast(`Switched active session to ${role.toUpperCase()}!`, 'success');
-    navigateToTab(currentTab);
+    enterPortal('dashboard');
+    showToast(`Signed in as ${currentUser.name} (${currentUser.role.toUpperCase()})`, 'success');
   } catch (err) {
     showToast(err.message, 'error');
   }
 }
 
-document.getElementById('btnSwitchAdmin').onclick = () => quickSwitchRole('admin');
-document.getElementById('btnSwitchStudent').onclick = () => quickSwitchRole('student');
-
-document.getElementById('logoutBtn').onclick = () => {
-  authToken = null;
-  currentUser = null;
-  localStorage.removeItem('authToken');
-  localStorage.removeItem('currentUser');
-  updateAuthUI();
-  showToast('Logged out of session.', 'info');
-  navigateToTab(currentTab);
-};
-
-// Custom Auth Modal
-document.getElementById('openAuthModalBtn').onclick = () => openModal('authModal');
-
-function setAuthMode(isLogin) {
-  isAuthLoginMode = isLogin;
-  document.getElementById('authTabLogin').classList.toggle('active', isLogin);
-  document.getElementById('authTabRegister').classList.toggle('active', !isLogin);
-  document.getElementById('authModalTitle').innerText = isLogin ? 'Sign In' : 'Create Account';
-  document.getElementById('btnAuthSubmit').innerText = isLogin ? 'Sign In' : 'Register Account';
-  document.getElementById('groupAuthName').style.display = isLogin ? 'none' : 'block';
-  document.getElementById('groupAuthRole').style.display = isLogin ? 'none' : 'block';
-}
-
-document.getElementById('authForm').onsubmit = async (e) => {
+document.getElementById('gateAuthForm').onsubmit = async (e) => {
   e.preventDefault();
-  const email = document.getElementById('authEmail').value.trim();
-  const password = document.getElementById('authPassword').value;
-  const name = document.getElementById('authName').value.trim();
-  const role = document.getElementById('authRole').value;
+  const email = document.getElementById('gateEmail').value.trim();
+  const password = document.getElementById('gatePassword').value;
+  const name = document.getElementById('gateName').value.trim();
 
-  const endpoint = isAuthLoginMode ? '/api/auth/login' : '/api/auth/register';
-  const payload = isAuthLoginMode ? { email, password } : { name, email, password, role };
+  const endpoint = isGateLoginMode ? '/api/auth/login' : '/api/auth/register';
+  const payload = isGateLoginMode
+    ? { email, password }
+    : { name, email, password, role: selectedGateRole };
 
   try {
     const res = await fetch(endpoint, {
@@ -195,21 +238,23 @@ document.getElementById('authForm').onsubmit = async (e) => {
       body: JSON.stringify(payload),
     });
     const result = await res.json();
-    if (!res.ok) throw new Error(result.message || 'Authentication error');
+    if (!res.ok) throw new Error(result.message || 'Authentication failed');
 
     authToken = result.data.token;
     currentUser = result.data;
     localStorage.setItem('authToken', authToken);
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
 
-    updateAuthUI();
-    closeModal('authModal');
-    showToast(`Welcome ${currentUser.name}! Logged in as ${currentUser.role.toUpperCase()}`, 'success');
-    navigateToTab(currentTab);
+    enterPortal('dashboard');
+    const actionLabel = isGateLoginMode ? 'Welcome back' : 'Account created';
+    showToast(`${actionLabel}, ${currentUser.name}! (${currentUser.role.toUpperCase()} Portal)`, 'success');
   } catch (err) {
     showToast(err.message, 'error');
   }
 };
+
+document.getElementById('logoutBtn').onclick = () => logoutToGate(false);
+document.getElementById('btnSwitchAccount').onclick = () => logoutToGate(false);
 
 // Helper for authenticated requests
 function authHeaders() {
@@ -289,15 +334,8 @@ async function loadStudents() {
 
     if (!res.ok) {
       if (res.status === 401) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="10" class="empty-state">
-              <i class="fa-solid fa-lock" style="font-size: 1.8rem; margin-bottom: 8px; display: block; color: var(--primary);"></i>
-              Session required. Please click <strong>"Admin"</strong> or <strong>"Student"</strong> demo buttons above to view records.
-            </td>
-          </tr>
-        `;
-        countEl.innerText = '0 Records';
+        logoutToGate(true);
+        showToast('Session expired. Please sign in again.', 'error');
         return;
       }
       throw new Error(result.message);
@@ -332,10 +370,13 @@ async function loadStudents() {
           <td><span class="pill-dept">${escapeHtml(s.department)}</span></td>
           <td class="text-right">
             <div class="action-row">
-              <button class="icon-action-btn edit" title="Edit Student" onclick="openEditStudentModal('${s._id}', '${escapeAttr(s.name)}', '${escapeAttr(s.email)}', '${escapeAttr(s.roll || '')}', '${escapeAttr(s.phone || '')}', '${escapeAttr(s.dob || '')}', ${s.age}, ${s.marks}, '${escapeAttr(s.city)}', '${escapeAttr(s.department)}')">
+              <button class="icon-action-btn view" title="View Student Profile" onclick="viewStudentProfile('${s._id}')">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <button class="icon-action-btn edit admin-only" title="Edit Student" onclick="openEditStudentModal('${s._id}', '${escapeAttr(s.name)}', '${escapeAttr(s.email)}', '${escapeAttr(s.roll || '')}', '${escapeAttr(s.phone || '')}', '${escapeAttr(s.dob || '')}', ${s.age}, ${s.marks}, '${escapeAttr(s.city)}', '${escapeAttr(s.department)}')">
                 <i class="fa-solid fa-pen"></i>
               </button>
-              <button class="icon-action-btn delete" title="Delete Student" onclick="deleteStudent('${s._id}', '${escapeAttr(s.name)}')">
+              <button class="icon-action-btn delete admin-only" title="Delete Student" onclick="deleteStudent('${s._id}', '${escapeAttr(s.name)}')">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>
@@ -348,6 +389,37 @@ async function loadStudents() {
     showToast(err.message, 'error');
   }
 }
+
+window.viewStudentProfile = async (id) => {
+  try {
+    const res = await fetch(`/api/students/${id}`, { headers: authHeaders() });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.message || 'Unable to load student profile');
+    const s = result.data;
+    const initial = (s.name || 'S')[0].toUpperCase();
+
+    document.getElementById('studentViewBody').innerHTML = `
+      <div class="profile-banner">
+        <div class="profile-avatar-lg">${escapeHtml(initial)}</div>
+        <div>
+          <h4 style="font-size: 1.1rem; font-weight: 800;">${escapeHtml(s.name)}</h4>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">${escapeHtml(s.department)} &bull; Roll #${escapeHtml(s.roll || 'N/A')}</p>
+        </div>
+      </div>
+      <div class="profile-meta-grid">
+        <div class="profile-meta-item"><span>Email</span><strong>${escapeHtml(s.email)}</strong></div>
+        <div class="profile-meta-item"><span>Phone</span><strong>${escapeHtml(s.phone || 'N/A')}</strong></div>
+        <div class="profile-meta-item"><span>Age</span><strong>${s.age} Years</strong></div>
+        <div class="profile-meta-item"><span>Marks</span><strong>${s.marks}%</strong></div>
+        <div class="profile-meta-item"><span>City</span><strong>${escapeHtml(s.city)}</strong></div>
+        <div class="profile-meta-item"><span>Date of Birth</span><strong>${escapeHtml(s.dob || 'N/A')}</strong></div>
+      </div>
+    `;
+    openModal('studentViewModal');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+};
 
 // Student Modal Functions
 function openAddStudentModal() {
@@ -533,7 +605,7 @@ async function loadTeachers() {
         <td>${escapeHtml(t.email)}</td>
         <td>${escapeHtml(t.phone)}</td>
         <td><span class="badge-count">${escapeHtml(t.qualification || 'M.Tech')}</span></td>
-        <td class="text-right">
+        <td class="text-right admin-only">
           <button class="icon-action-btn delete" title="Delete Teacher" onclick="deleteTeacher('${t._id}', '${escapeAttr(t.name)}')">
             <i class="fa-solid fa-trash-can"></i>
           </button>
@@ -633,7 +705,7 @@ async function loadClasses() {
           <span><i class="fa-solid fa-users"></i> Capacity: ${c.capacity} Students</span>
           <span><i class="fa-solid fa-chalkboard-user"></i> Mentor: ${escapeHtml(c.teacher || 'Unassigned')}</span>
         </div>
-        <div class="text-right">
+        <div class="text-right admin-only">
           <button class="icon-action-btn delete" title="Delete Class" onclick="deleteClass('${c._id}')">
             <i class="fa-solid fa-trash-can"></i>
           </button>
@@ -730,7 +802,7 @@ async function loadSubjects() {
         <td><strong>${escapeHtml(sub.name)}</strong></td>
         <td><span class="pill-dept">${escapeHtml(sub.department)}</span></td>
         <td><span class="badge-count">${sub.credits} Credits</span></td>
-        <td class="text-right">
+        <td class="text-right admin-only">
           <button class="icon-action-btn delete" title="Delete Subject" onclick="deleteSubject('${sub._id}')">
             <i class="fa-solid fa-trash-can"></i>
           </button>
@@ -837,7 +909,7 @@ async function loadTimeTable(day = 'Monday') {
             <span><i class="fa-solid fa-location-dot"></i> ${escapeHtml(slot.room || 'Lab')}</span>
           </p>
         </div>
-        <button class="icon-action-btn delete" title="Delete Lecture Slot" onclick="deleteTimeTableSlot('${slot._id}')">
+        <button class="icon-action-btn delete admin-only" title="Delete Lecture Slot" onclick="deleteTimeTableSlot('${slot._id}')">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       </div>
@@ -947,7 +1019,7 @@ async function loadNotices() {
           <div class="notice-footer">
             <span><i class="fa-solid fa-user-pen"></i> ${escapeHtml(n.postedBy || 'Admin')}</span>
             <span><i class="fa-solid fa-calendar"></i> ${dateStr}</span>
-            <button class="icon-action-btn delete" title="Delete Notice" onclick="deleteNotice('${n._id}')">
+            <button class="icon-action-btn delete admin-only" title="Delete Notice" onclick="deleteNotice('${n._id}')">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </div>
@@ -1031,12 +1103,25 @@ function escapeAttr(str) {
   return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
 
-// Initial bootstrap on load
+// Initial bootstrap on load: require authentication before opening portal
 (async () => {
-  updateAuthUI();
   if (!authToken) {
-    await quickSwitchRole('admin');
-  } else {
-    loadDashboard();
+    logoutToGate(true);
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/auth/me', { headers: authHeaders() });
+    const result = await res.json();
+    if (!res.ok || !result.data) {
+      logoutToGate(true);
+      return;
+    }
+
+    currentUser = result.data;
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    enterPortal('dashboard');
+  } catch (err) {
+    logoutToGate(true);
   }
 })();

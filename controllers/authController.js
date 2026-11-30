@@ -108,7 +108,23 @@ const loginUser = async (req, res) => {
   }
 };
 
+// @desc    Get current logged-in user profile
+// @route   GET /api/auth/me
+// @access  Private
+const getCurrentUser = async (req, res) => {
+  return res.status(200).json({
+    success: true,
+    data: {
+      _id: req.user._id,
+      name: req.user.name,
+      email: req.user.email,
+      role: req.user.role,
+    },
+  });
+};
+
 module.exports = {
   registerUser,
   loginUser,
+  getCurrentUser,
 };

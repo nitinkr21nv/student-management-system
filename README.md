@@ -8,7 +8,7 @@ A complete, production-ready full-stack web application and RESTful API built wi
 
 - **Live Web App & API:** [https://student-management-system-mo33.onrender.com](https://student-management-system-mo33.onrender.com)
 - **GitHub Repository:** [https://github.com/nitinkr21nv/student-management-system](https://github.com/nitinkr21nv/student-management-system)
-- **Demo Accounts (or use the one-click Admin / Student switcher in the UI):**
+- **Demo Accounts (or use the Demo Student / Demo Admin buttons on the Sign In screen):**
   - **Admin:** `admin@university.edu` / `Password@123` (Full CRUD access)
   - **Student:** `student@university.edu` / `Password@123` (Read-only access; `403 Forbidden` on write operations)
 

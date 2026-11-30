@@ -3,14 +3,151 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduAdmin - Student & Campus Management System</title>
+  <title>AttendX — Student & Campus Management System</title>
   <!-- Google Fonts & Font Awesome Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-layout">
+  <!-- Notification Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ================= AUTHENTICATION GATE (LOGIN / SIGN UP) ================= -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-shell">
+      <!-- Left Hero / Institutional Info Panel -->
+      <div class="auth-hero">
+        <div class="auth-hero-brand">
+          <div class="brand-logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <h2>AttendX</h2>
+            <span>Campus ERP & Student Portal</span>
+          </div>
+        </div>
+
+        <div class="auth-hero-copy">
+          <span class="hero-pill"><i class="fa-solid fa-shield-halved"></i> Role-Based Academic Portal</span>
+          <h1>Smart Student & Academic Management</h1>
+          <p>Sign in as an Administrator to manage student records, faculty, classes, and notices — or enter as a Student to explore your academic directory and weekly timetable.</p>
+        </div>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature-item">
+            <div class="feat-icon"><i class="fa-solid fa-user-shield"></i></div>
+            <div>
+              <h4>Admin & Student Portals</h4>
+              <p>Strict JWT authentication with role-based permissions</p>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <div class="feat-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+            <div>
+              <h4>Smart Search & Analytics</h4>
+              <p>Filter students by city, department, marks & age range</p>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <div class="feat-icon"><i class="fa-solid fa-calendar-week"></i></div>
+            <div>
+              <h4>Live Timetable & Notices</h4>
+              <p>Up-to-date faculty, curriculum, schedules & circulars</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-hero-footer">
+          <span><i class="fa-solid fa-lock"></i> Secured with JWT & bcrypt</span>
+          <span>MongoDB Atlas Cloud</span>
+        </div>
+      </div>
+
+      <!-- Right Auth Card -->
+      <div class="auth-panel">
+        <div class="auth-panel-head">
+          <h3 id="gateHeading">Welcome Back</h3>
+          <p id="gateSubheading">Choose your portal role and sign in to continue</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab-btn active" id="gateTabLogin" onclick="setGateMode(true)">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+          <button type="button" class="auth-tab-btn" id="gateTabRegister" onclick="setGateMode(false)">
+            <i class="fa-solid fa-user-plus"></i> Sign Up
+          </button>
+        </div>
+
+        <!-- Role Selector (Admin / Student) -->
+        <div class="role-selector-block">
+          <label class="role-selector-label" id="gateRoleLabel">Select Portal Role</label>
+          <div class="role-cards-grid">
+            <button type="button" class="role-card-option active" id="roleCardStudent" onclick="selectGateRole('student')">
+              <div class="role-card-icon student"><i class="fa-solid fa-user-graduate"></i></div>
+              <div class="role-card-text">
+                <strong>Student</strong>
+                <span>View records & schedule</span>
+              </div>
+              <i class="fa-solid fa-circle-check role-check"></i>
+            </button>
+
+            <button type="button" class="role-card-option" id="roleCardAdmin" onclick="selectGateRole('admin')">
+              <div class="role-card-icon admin"><i class="fa-solid fa-shield-halved"></i></div>
+              <div class="role-card-text">
+                <strong>Admin</strong>
+                <span>Full CRUD management</span>
+              </div>
+              <i class="fa-solid fa-circle-check role-check"></i>
+            </button>
+          </div>
+        </div>
+
+        <form id="gateAuthForm" class="gate-form">
+          <div class="form-group" id="gateGroupName" style="display: none;">
+            <label>Full Name *</label>
+            <input type="text" id="gateName" class="form-input" placeholder="e.g. Nitin Kumar">
+          </div>
+
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="gateEmail" class="form-input" required placeholder="student@university.edu">
+          </div>
+
+          <div class="form-group">
+            <label>Password *</label>
+            <div class="password-wrap">
+              <input type="password" id="gatePassword" class="form-input" required minlength="6" placeholder="Minimum 6 characters">
+              <button type="button" class="toggle-pass-btn" onclick="toggleGatePassword()" title="Show/Hide Password">
+                <i class="fa-regular fa-eye" id="gatePassEyeIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="btnGateSubmit" class="btn btn-primary btn-block gate-submit-btn">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Portal
+          </button>
+        </form>
+
+        <!-- Quick Demo Login Options -->
+        <div id="gateDemoBox" class="gate-demo-box">
+          <div class="gate-divider"><span>Or instant demo access</span></div>
+          <div class="demo-btn-row">
+            <button type="button" class="demo-login-btn student" onclick="quickDemoLogin('student')">
+              <i class="fa-solid fa-user-graduate"></i> Demo Student
+            </button>
+            <button type="button" class="demo-login-btn admin" onclick="quickDemoLogin('admin')">
+              <i class="fa-solid fa-shield-halved"></i> Demo Admin
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APPLICATION SHELL ================= -->
+  <div id="appLayout" class="app-layout" style="display: none;">
     <!-- Left Navigation Sidebar -->
     <aside class="app-sidebar">
       <div class="brand-box">
@@ -19,7 +156,7 @@
         </div>
         <div class="brand-text">
           <h2>AttendX</h2>
-          <span>Admin Portal</span>
+          <span id="brandPortalLabel">Campus Portal</span>
         </div>
       </div>
 
@@ -34,12 +171,12 @@
         <a href="#students" class="nav-link" data-tab="students">
           <i class="fa-solid fa-user-graduate"></i>
           <span>Students</span>
-          <span class="nav-badge" id="studentNavCount">6</span>
+          <span class="nav-badge" id="studentNavCount">0</span>
         </a>
         <a href="#teachers" class="nav-link" data-tab="teachers">
           <i class="fa-solid fa-chalkboard-user"></i>
           <span>Teachers</span>
-          <span class="nav-badge" id="teacherNavCount">5</span>
+          <span class="nav-badge" id="teacherNavCount">0</span>
         </a>
         <a href="#classes" class="nav-link" data-tab="classes">
           <i class="fa-solid fa-school"></i>
@@ -62,12 +199,12 @@
       <!-- Sidebar User Profile -->
       <div class="sidebar-footer">
         <div class="user-chip">
-          <div class="user-avatar" id="sidebarAvatar">A</div>
+          <div class="user-avatar" id="sidebarAvatar">U</div>
           <div class="user-details">
-            <div class="user-name" id="sidebarName">Admin Officer</div>
-            <div class="user-role-tag" id="sidebarRole">ADMIN</div>
+            <div class="user-name" id="sidebarName">User</div>
+            <div class="user-role-tag" id="sidebarRole">PORTAL</div>
           </div>
-          <button id="logoutBtn" class="logout-btn" title="Logout">
+          <button id="logoutBtn" class="logout-btn" title="Sign Out">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
           </button>
         </div>
@@ -84,25 +221,16 @@
         </div>
 
         <div class="header-right">
-          <!-- Role Switching Demo Buttons -->
-          <div class="role-switcher">
-            <span class="switcher-label">Switch Role Demo:</span>
-            <button id="btnSwitchAdmin" class="role-btn active" title="Switch to Admin (Full CRUD)">
-              <i class="fa-solid fa-shield-halved"></i> Admin
-            </button>
-            <button id="btnSwitchStudent" class="role-btn" title="Switch to Student (Read-Only)">
-              <i class="fa-solid fa-user"></i> Student
-            </button>
+          <div id="headerRoleBadge" class="header-role-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Admin Access</span>
           </div>
 
-          <button id="openAuthModalBtn" class="btn btn-outline-primary">
-            <i class="fa-solid fa-key"></i> Custom Login
+          <button id="btnSwitchAccount" class="btn btn-outline-primary" title="Sign out and switch between Admin / Student accounts">
+            <i class="fa-solid fa-right-left"></i> Switch Account / Role
           </button>
         </div>
       </header>
-
-      <!-- Notification Toast Container -->
-      <div id="toastContainer" class="toast-container"></div>
 
       <!-- Main Content Views -->
       <div class="content-viewport">
@@ -155,25 +283,41 @@
                 <h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
               </div>
               <div class="quick-action-grid">
-                <button class="quick-btn" onclick="navigateToTab('students'); openAddStudentModal();">
+                <button class="quick-btn admin-only" onclick="navigateToTab('students'); openAddStudentModal();">
                   <i class="fa-solid fa-user-plus"></i>
                   <span>Add Student</span>
                 </button>
-                <button class="quick-btn" onclick="navigateToTab('teachers'); openAddTeacherModal();">
+                <button class="quick-btn admin-only" onclick="navigateToTab('teachers'); openAddTeacherModal();">
                   <i class="fa-solid fa-chalkboard-teacher"></i>
                   <span>Add Teacher</span>
                 </button>
-                <button class="quick-btn" onclick="navigateToTab('classes'); openAddClassModal();">
+                <button class="quick-btn admin-only" onclick="navigateToTab('classes'); openAddClassModal();">
                   <i class="fa-solid fa-door-open"></i>
                   <span>Create Class</span>
+                </button>
+                <button class="quick-btn student-only" onclick="navigateToTab('students');">
+                  <i class="fa-solid fa-user-graduate"></i>
+                  <span>Students Directory</span>
+                </button>
+                <button class="quick-btn student-only" onclick="navigateToTab('teachers');">
+                  <i class="fa-solid fa-chalkboard-user"></i>
+                  <span>View Faculty</span>
+                </button>
+                <button class="quick-btn student-only" onclick="navigateToTab('classes');">
+                  <i class="fa-solid fa-school"></i>
+                  <span>View Classes</span>
                 </button>
                 <button class="quick-btn" onclick="navigateToTab('timetable');">
                   <i class="fa-solid fa-calendar-check"></i>
                   <span>View Timetable</span>
                 </button>
-                <button class="quick-btn" onclick="navigateToTab('notices'); openAddNoticeModal();">
+                <button class="quick-btn admin-only" onclick="navigateToTab('notices'); openAddNoticeModal();">
                   <i class="fa-solid fa-plus-circle"></i>
                   <span>Post Notice</span>
+                </button>
+                <button class="quick-btn student-only" onclick="navigateToTab('notices');">
+                  <i class="fa-solid fa-bullhorn"></i>
+                  <span>View Notices</span>
                 </button>
                 <button class="quick-btn" onclick="exportStudentsCSV();">
                   <i class="fa-solid fa-file-arrow-down"></i>
@@ -258,6 +402,12 @@
             </div>
           </div>
 
+          <!-- Student Read-Only Notice Banner -->
+          <div class="readonly-banner student-only">
+            <i class="fa-solid fa-circle-info"></i>
+            <span><strong>Student View-Only Mode:</strong> You can browse, search, filter, and inspect student records. Only <strong>Admin</strong> accounts can create, edit, or delete records.</span>
+          </div>
+
           <!-- Students Data Table Card -->
           <div class="card table-card">
             <div class="table-card-head">
@@ -270,8 +420,8 @@
                 <button class="btn btn-outline" onclick="exportStudentsCSV()">
                   <i class="fa-solid fa-file-export"></i> Export CSV
                 </button>
-                <button id="btnOpenAddStudent" class="btn btn-primary" onclick="openAddStudentModal()">
-                  <i class="fa-solid fa-plus"></i> + Add New Student
+                <button id="btnOpenAddStudent" class="btn btn-primary admin-only" onclick="openAddStudentModal()">
+                  <i class="fa-solid fa-plus"></i> Add New Student
                 </button>
               </div>
             </div>
@@ -310,8 +460,8 @@
                 <h3>Faculty & Teachers</h3>
                 <span class="badge-count" id="teacherTotalCount">0 Instructors</span>
               </div>
-              <button class="btn btn-primary" onclick="openAddTeacherModal()">
-                <i class="fa-solid fa-plus"></i> + Add New Teacher
+              <button class="btn btn-primary admin-only" onclick="openAddTeacherModal()">
+                <i class="fa-solid fa-plus"></i> Add New Teacher
               </button>
             </div>
 
@@ -326,7 +476,7 @@
                     <th>Email</th>
                     <th>Phone</th>
                     <th>Qualification</th>
-                    <th class="text-right">Actions</th>
+                    <th class="text-right admin-only">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="teachersTableBody">
@@ -346,8 +496,8 @@
               <h3>Campus Classes & Sections</h3>
               <p>Manage class schedules, assigned rooms, and class teachers</p>
             </div>
-            <button class="btn btn-primary" onclick="openAddClassModal()">
-              <i class="fa-solid fa-plus"></i> + Add Class
+            <button class="btn btn-primary admin-only" onclick="openAddClassModal()">
+              <i class="fa-solid fa-plus"></i> Add Class
             </button>
           </div>
 
@@ -364,8 +514,8 @@
                 <h3>Curriculum & Subjects</h3>
                 <span class="badge-count" id="subjectTotalCount">0 Subjects</span>
               </div>
-              <button class="btn btn-primary" onclick="openAddSubjectModal()">
-                <i class="fa-solid fa-plus"></i> + Add Subject
+              <button class="btn btn-primary admin-only" onclick="openAddSubjectModal()">
+                <i class="fa-solid fa-plus"></i> Add Subject
               </button>
             </div>
 
@@ -377,7 +527,7 @@
                     <th>Subject Title</th>
                     <th>Department</th>
                     <th>Credits</th>
-                    <th class="text-right">Actions</th>
+                    <th class="text-right admin-only">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="subjectsTableBody">
@@ -398,8 +548,8 @@
                 <h3>Academic Weekly Time Table</h3>
                 <p>View class periods, allotted teachers, and lecture rooms</p>
               </div>
-              <button class="btn btn-primary" onclick="openAddTimeTableModal()">
-                <i class="fa-solid fa-plus"></i> + Add Schedule Slot
+              <button class="btn btn-primary admin-only" onclick="openAddTimeTableModal()">
+                <i class="fa-solid fa-plus"></i> Add Schedule Slot
               </button>
             </div>
 
@@ -426,8 +576,8 @@
               <h3>Notice & Announcement Board</h3>
               <p>Official broadcasts, exam schedules, and academic events</p>
             </div>
-            <button class="btn btn-primary" onclick="openAddNoticeModal()">
-              <i class="fa-solid fa-plus"></i> + Post New Notice
+            <button class="btn btn-primary admin-only" onclick="openAddNoticeModal()">
+              <i class="fa-solid fa-plus"></i> Post New Notice
             </button>
           </div>
 
@@ -723,43 +873,17 @@
     </div>
   </div>
 
-  <!-- 7. Auth Modal -->
-  <div id="authModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width: 440px;">
+  <!-- 7. Student Profile View Modal (Read-Only Detail View) -->
+  <div id="studentViewModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 500px;">
       <div class="modal-header">
-        <h3 id="authModalTitle">Sign In</h3>
-        <button class="btn-close" onclick="closeModal('authModal')">&times;</button>
+        <h3>Student Academic Profile</h3>
+        <button class="btn-close" onclick="closeModal('studentViewModal')">&times;</button>
       </div>
-      <div class="auth-tabs">
-        <button class="auth-tab-btn active" id="authTabLogin" onclick="setAuthMode(true)">Login</button>
-        <button class="auth-tab-btn" id="authTabRegister" onclick="setAuthMode(false)">Register</button>
+      <div id="studentViewBody" class="student-profile-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeModal('studentViewModal')">Close</button>
       </div>
-      <form id="authForm">
-        <div class="form-grid" style="grid-template-columns: 1fr;">
-          <div class="form-group" id="groupAuthName" style="display: none;">
-            <label>Full Name</label>
-            <input type="text" id="authName" class="form-input" placeholder="Your Name">
-          </div>
-          <div class="form-group">
-            <label>Email Address *</label>
-            <input type="email" id="authEmail" class="form-input" required placeholder="user@university.edu">
-          </div>
-          <div class="form-group">
-            <label>Password *</label>
-            <input type="password" id="authPassword" class="form-input" required placeholder="••••••••">
-          </div>
-          <div class="form-group" id="groupAuthRole" style="display: none;">
-            <label>Select Role</label>
-            <select id="authRole" class="form-select">
-              <option value="student">Student (Read-Only access)</option>
-              <option value="admin">Admin (Full CRUD permissions)</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer" style="margin-top: 20px;">
-          <button type="submit" id="btnAuthSubmit" class="btn btn-primary btn-block">Sign In</button>
-        </div>
-      </form>
     </div>
   </div>
 

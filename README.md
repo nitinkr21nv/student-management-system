@@ -1,6 +1,18 @@
-# Assignment 1: Student Management System API
+# Assignment 1: Student Management System API & Campus Dashboard
 
-A complete, production-ready RESTful backend API built with **Node.js**, **Express**, and **MongoDB** featuring **JWT Authentication** and **Role-Based Access Control (RBAC)**.
+A complete, production-ready full-stack web application and RESTful API built with **Node.js**, **Express**, and **MongoDB Atlas** featuring **JWT Authentication**, **Role-Based Access Control (RBAC)**, and an interactive **AttendX Campus Dashboard**.
+
+---
+
+## 🌐 Live Deployment
+
+- **Live Web App & API:** [https://student-management-system-mo33.onrender.com](https://student-management-system-mo33.onrender.com)
+- **GitHub Repository:** [https://github.com/nitinkr21nv/student-management-system](https://github.com/nitinkr21nv/student-management-system)
+- **Demo Accounts (or use the one-click Admin / Student switcher in the UI):**
+  - **Admin:** `admin@university.edu` / `Password@123` (Full CRUD access)
+  - **Student:** `student@university.edu` / `Password@123` (Read-only access; `403 Forbidden` on write operations)
+
+> *Note: Hosted on Render's free tier — if the service has been idle, the first request may take ~30–50 seconds to wake up.*
 
 ---
 

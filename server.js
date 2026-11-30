@@ -73,13 +73,13 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   await connectDB();
 
-  // Auto-seed sample campus data when running against an empty database
+  // Auto-seed full campus dataset when running against an empty or initial database
   const [studentCount, teacherCount] = await Promise.all([
     Student.countDocuments(),
     Teacher.countDocuments(),
   ]);
-  if (studentCount === 0 && teacherCount === 0) {
-    console.log('[Startup] Empty database detected. Seeding initial campus records...');
+  if (studentCount < 10 || teacherCount < 8) {
+    console.log('[Startup] Seeding campus dataset...');
     await seedData();
   }
 

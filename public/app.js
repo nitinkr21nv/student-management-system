@@ -277,6 +277,11 @@ async function loadDashboard() {
     document.getElementById('statTeacherCount').innerText = stats.teacherCount;
     document.getElementById('statClassCount').innerText = stats.classCount;
     document.getElementById('statAvgMarks').innerText = `${stats.avgMarks}%`;
+    const deptCount = Object.keys(stats.deptDistribution || {}).length;
+    const deptSub = document.getElementById('statDeptSub');
+    if (deptSub) {
+      deptSub.innerText = `Across ${deptCount} department${deptCount === 1 ? '' : 's'}`;
+    }
 
     // Sidebar counts
     document.getElementById('studentNavCount').innerText = stats.studentCount;
